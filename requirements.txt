@@ -1,3 +1,5 @@
 openpyxl
-Pillow
 python-docx
+numpy
+pandas
+matplotlib

@@ -1,109 +1,106 @@
-"""Compara unidades académicas de UASD en 2025 y 2026."""
 from pathlib import Path
-import csv
-from openpyxl import load_workbook
-from PIL import Image, ImageDraw, ImageFont
+
+import matplotlib
+matplotlib.use('Agg')
+import matplotlib.pyplot as plt
+import numpy as np
+import pandas as pd
+
 
 ROOT = Path(__file__).resolve().parent
-DATA, CHARTS = ROOT / 'data', ROOT / 'graficos'
-FONT = 'C:/Windows/Fonts/arial.ttf'
-BOLD = 'C:/Windows/Fonts/arialbd.ttf'
+DATA = ROOT / 'data'
+CHARTS = ROOT / 'graficos'
 
 
-def unidades(archivo, nombre_columna, valor_columna, hoja_nombre=None):
-    libro = load_workbook(DATA / 'fuentes' / archivo, read_only=True, data_only=True)
-    hoja = libro[hoja_nombre] if hoja_nombre else libro.active
-    filas = {}
-    total = None
-    for fila in hoja.values:
-        if len(fila) <= max(nombre_columna, valor_columna):
-            continue
-        nombre, valor = fila[nombre_columna], fila[valor_columna]
-        if nombre == 'Total general' and isinstance(valor, (int, float)):
-            total = int(valor)
-        if isinstance(nombre, str) and (nombre.startswith('Facultad de ') or nombre.startswith('Organismos Acad')):
-            assert nombre not in filas and isinstance(valor, (int, float))
-            filas[nombre] = int(valor)
-    assert len(filas) == 10 and sum(filas.values()) == total, archivo
-    libro.close()
-    return filas
+def units(file, sheet, name_column, value_column):
+    table = pd.read_excel(DATA / 'fuentes' / file, sheet_name=sheet, header=None)
+    names = table.iloc[:, name_column]
+    values = pd.to_numeric(table.iloc[:, value_column], errors='coerce')
+    selected = names.astype('string').str.startswith(('Facultad de ', 'Organismos Acad')).fillna(False)
+    result = pd.Series(values[selected].to_numpy(dtype=int), index=names[selected].to_numpy())
+    total = values[names.eq('Total general')].iloc[0]
+    assert len(result) == 10 and result.index.is_unique and result.sum() == total, file
+    return result
 
 
-def lienzo(titulo, nota):
-    im = Image.new('RGB', (1500, 800), 'white')
-    d = ImageDraw.Draw(im)
-    d.text((55, 35), titulo, fill='#15384f', font=ImageFont.truetype(BOLD, 36))
-    d.text((55, 745), nota, fill='#555555', font=ImageFont.truetype(FONT, 19))
-    return im, d
+def save(fig, name, source):
+    fig.text(.04, .025, source, fontsize=9, color='#555555')
+    fig.savefig(CHARTS / name, dpi=160, bbox_inches='tight')
+    plt.close(fig)
 
 
-def nuevo_ingreso():
-    ruta = DATA / 'fuentes' / 'Estudiantes-de-Nuevo-Ingreso-por-Unidad-Academica-2026-10.xlsx'
-    libro = load_workbook(ruta, read_only=True, data_only=True)
-    datos = {nombre: n for nombre, n in libro['Nuevo Ingreso'].values if isinstance(n, int)}
-    libro.close()
-    total = datos['Total general']
-    valores = [datos['Ciclo Básico'], datos['Pre-Médica'],
-               sum(n for nombre, n in datos.items() if nombre.startswith('Facultad de '))]
-    assert sum(valores) == total and sum(valores[:2]) == datos['Organismos Académicos Comunes']
-    im, d = lienzo('Nuevo ingreso por unidad académica, 2026-10',
-                   'Fuente: UASD, Estudiantes de Nuevo Ingreso por Unidad Académica 2026-10.')
-    d.text((60, 175), f'{total:,} estudiantes de nuevo ingreso', font=ImageFont.truetype(BOLD, 30), fill='#15384f')
-    acumulado = 0
-    for i, (nombre, n, color) in enumerate(zip(['Ciclo Básico', 'Pre-Médica', 'Ingreso directo a facultades'],
-                                              valores, ['#154867', '#168779', '#d27a30'])):
-        inicio = 60 + round(1360 * acumulado / total)
-        acumulado += n
-        fin = 60 + round(1360 * acumulado / total)
-        if fin > inicio:
-            d.rectangle((inicio, 260, fin-1, 355), fill=color)
-        y = 435 + 73*i
-        d.rectangle((60, y, 90, y+30), fill=color)
-        d.text((115, y), f'{nombre}   {n:,} ({n/total:.1%})', font=ImageFont.truetype(FONT, 27), fill='#15384f')
-    im.save(CHARTS / '08_nuevo_ingreso_2026.png')
+def new_students():
+    table = pd.read_excel(DATA / 'fuentes' / 'Estudiantes-de-Nuevo-Ingreso-por-Unidad-Academica-2026-10.xlsx',
+                          sheet_name='Nuevo Ingreso', header=None)
+    counts = pd.to_numeric(table.iloc[:, 1], errors='coerce')
+    names = table.iloc[:, 0].astype('string')
+    by_name = pd.Series(counts.to_numpy(), index=names.to_numpy())
+    total = int(by_name['Total general'])
+    values = np.array([by_name['Ciclo Básico'], by_name['Pre-Médica'],
+                       counts[names.str.startswith('Facultad de ').fillna(False)].sum()], dtype=int)
+    assert values.sum() == total and values[:2].sum() == by_name['Organismos Académicos Comunes']
+    labels = ['Ciclo Básico', 'Pre-Médica', 'Ingreso directo a facultades']
+    colors = ['#154867', '#168779', '#d27a30']
+    fig, ax = plt.subplots(figsize=(12, 6.4))
+    left = 0
+    for label, value, color in zip(labels, values, colors):
+        ax.barh(0, value, left=left, color=color, height=.55, label=f'{label}: {value:,} ({value / total:.1%})')
+        left += value
+    ax.set_xlim(0, total)
+    ax.set_yticks([])
+    ax.set_title('Nuevo ingreso por unidad académica, 2026-10', loc='left', fontsize=18, fontweight='bold', color='#154867')
+    ax.text(0, .55, f'Total: {total:,} estudiantes', fontsize=14, color='#154867')
+    ax.legend(loc='lower left', bbox_to_anchor=(0, -.18), frameon=False, ncol=1)
+    ax.spines[['top', 'right', 'left']].set_visible(False)
+    fig.subplots_adjust(bottom=.24, top=.86)
+    save(fig, '08_nuevo_ingreso_2026.png', 'UASD, nuevo ingreso 2026-10, después del retiro oficial de asignaturas.')
 
 
-def graficos():
-    a = unidades('inscritos_2025-10.xlsx', 1, 3, 'Facultad y Sexo')
-    b = unidades('inscritos_2026-10.xlsx', 0, 1, 'Facultad, escuela y carrera')
-    c = unidades('inscritos_2026-20.xlsx', 0, 1, 'Facultad, escuela y carrera')
-    assert set(a) == set(b) == set(c)
-    with (DATA / 'matricula_unidades_2025_2026.csv').open('w', newline='', encoding='utf-8-sig') as f:
-        w = csv.writer(f)
-        w.writerow(['unidad', 'inscritos_2025_10', 'inscritos_2026_10', 'inscritos_2026_20'])
-        w.writerows((k, a[k], b[k], c[k]) for k in a)
+def main():
+    CHARTS.mkdir(exist_ok=True)
+    year_2025 = units('inscritos_2025-10.xlsx', 'Facultad y Sexo', 1, 3)
+    year_2026 = units('inscritos_2026-10.xlsx', 'Facultad, escuela y carrera', 0, 1)
+    late_2026 = units('inscritos_2026-20.xlsx', 'Facultad, escuela y carrera', 0, 1)
+    assert set(year_2025.index) == set(year_2026.index) == set(late_2026.index)
+    year_2026 = year_2026.reindex(year_2025.index)
+    late_2026 = late_2026.reindex(year_2025.index)
+    table = pd.DataFrame({'unidad': year_2025.index, 'inscritos_2025_10': year_2025.values,
+                          'inscritos_2026_10': year_2026.values, 'inscritos_2026_20': late_2026.values})
+    table.to_csv(DATA / 'matricula_unidades_2025_2026.csv', index=False, encoding='utf-8-sig')
 
-    etiquetas = sorted(c, key=c.get, reverse=True)
-    im, d = lienzo('Matrícula por unidad académica, 2026-20',
-                   'Fuente: UASD, inscritos 2026-20. Corte preliminar de septiembre, anterior al retiro oficial.')
-    for i, k in enumerate(etiquetas):
-        y = 128 + i * 55
-        corto = k.replace('Facultad de ', '').replace('Organismos Académicos Comunes', 'Ciclo básico y pre-médica')
-        x = 675 + round(540 * c[k] / max(c.values()))
-        d.text((55, y-12), corto, fill='#202830', font=ImageFont.truetype(FONT, 22))
-        d.line((675, y, x, y), fill='#9bb7c4', width=5)
-        d.ellipse((x-10, y-10, x+10, y+10), fill='#154867' if i else '#d27a30')
-        d.text((x+18, y-15), f'{c[k]:,}', fill='#202830', font=ImageFont.truetype(BOLD, 22))
-    im.save(CHARTS / '06_unidades_2026.png')
+    ranked = late_2026.sort_values(ascending=False)
+    labels = ranked.index.str.replace('Facultad de ', '', regex=False).str.replace('Organismos Académicos Comunes', 'Ciclo básico y pre-médica', regex=False)
+    y = np.arange(len(ranked))
+    fig, ax = plt.subplots(figsize=(12, 6.4))
+    ax.hlines(y, 0, ranked.values, color='#9bb7c4', linewidth=3)
+    ax.scatter(ranked.values, y, color='#154867', s=80)
+    ax.set_yticks(y, labels)
+    ax.invert_yaxis()
+    ax.set_xlim(0, ranked.max() * 1.18)
+    for position, value in zip(y, ranked.values):
+        ax.text(value + ranked.max() * .015, position, f'{value:,}', va='center')
+    ax.set_title('Matrícula por unidad académica, 2026-20', loc='left', fontsize=18, fontweight='bold', color='#154867')
+    ax.spines[['top', 'right', 'bottom']].set_visible(False)
+    ax.tick_params(axis='x', bottom=False, labelbottom=False)
+    fig.subplots_adjust(left=.33, bottom=.15, top=.88)
+    save(fig, '06_unidades_2026.png', 'UASD, corte preliminar de septiembre, anterior al retiro oficial.')
 
-    cambios = sorted(a, key=lambda k: b[k] - a[k])
-    mayor = max(abs(b[k] - a[k]) for k in cambios)
-    im, d = lienzo('Cambio por unidad: 2025-10 a 2026-10',
-                   'Fuente: UASD, cortes comparables 2025-10 y 2026-10. La diferencia no mide deserción.')
-    d.line((1050, 115, 1050, 700), fill='#7e8c94', width=2)
-    for i, k in enumerate(cambios):
-        y = 137 + i * 55
-        corto = k.replace('Facultad de ', '').replace('Organismos Académicos Comunes', 'Ciclo básico y pre-médica')
-        cambio = b[k] - a[k]
-        x = 1050 + round(275 * cambio / mayor)
-        d.text((55, y-13), corto, fill='#202830', font=ImageFont.truetype(FONT, 22))
-        d.rectangle((min(1050, x), y-12, max(1050, x), y+13), fill='#b75b59' if cambio < 0 else '#168779')
-        d.text((x-125 if cambio < 0 else x+12, y-15), f'{cambio:+,}', fill='#202830', font=ImageFont.truetype(BOLD, 21))
-    im.save(CHARTS / '07_cambio_unidades_2025_2026.png')
-    print('Unidades académicas verificadas:', len(a))
+    change = (year_2026 - year_2025).sort_values()
+    labels = change.index.str.replace('Facultad de ', '', regex=False).str.replace('Organismos Académicos Comunes', 'Ciclo básico y pre-médica', regex=False)
+    fig, ax = plt.subplots(figsize=(12, 6.4))
+    bars = ax.barh(np.arange(len(change)), change.values, color=np.where(change.values < 0, '#b75b59', '#168779'))
+    ax.bar_label(bars, labels=[f'{value:+,}' for value in change.values], padding=4)
+    ax.set_yticks(np.arange(len(change)), labels)
+    ax.invert_yaxis()
+    ax.axvline(0, color='#7e8c94', linewidth=1)
+    ax.set_xlim(change.min() * 1.2, max(change.max() * 2, 1500))
+    ax.set_title('Cambio por unidad: 2025-10 a 2026-10', loc='left', fontsize=18, fontweight='bold', color='#154867')
+    ax.spines[['top', 'right']].set_visible(False)
+    fig.subplots_adjust(left=.33, bottom=.15, top=.88)
+    save(fig, '07_cambio_unidades_2025_2026.png', 'UASD, cortes del mismo semestre de 2025 y 2026. Diferencia neta de inscritos.')
+    new_students()
+    print('Unidades académicas verificadas:', len(table))
 
 
 if __name__ == '__main__':
-    CHARTS.mkdir(exist_ok=True)
-    graficos()
-    nuevo_ingreso()
+    main()
