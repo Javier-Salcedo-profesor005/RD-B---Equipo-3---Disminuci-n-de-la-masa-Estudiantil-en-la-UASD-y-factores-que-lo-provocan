@@ -1,0 +1,7 @@
+﻿clave,asignatura,secciones_unicas,cupos_planificados,secciones_cupo_cero
+MAT0140,Matemática Básica,608,21408,0
+FIS0180,Física Básica,600,23705,0
+QUI0140,Química Básica,426,22770,0
+QUI0140,Laboratorio Química Básica,641,17788,3
+BIO0170,Biología Básica,468,21981,0
+BIO0180,Laboratorio Biología Básica,486,16243,0

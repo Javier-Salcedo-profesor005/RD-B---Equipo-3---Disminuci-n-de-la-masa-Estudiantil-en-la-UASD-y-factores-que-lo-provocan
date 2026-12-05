@@ -1,0 +1,40 @@
+﻿fuente,semestre,sede,muestra_n,grafico_origen,dimension,variable,categoria,orden_categoria,porcentaje,proporcion,est_estudiantes
+Brito (2025),2025-10,Sede Central,646,Gráfico 1,Años de estudios en la universidad,antiguedad_universidad,Menos de 1 año,1,20.0,0.2,129
+Brito (2025),2025-10,Sede Central,646,Gráfico 1,Años de estudios en la universidad,antiguedad_universidad,1-2 años,2,25.0,0.25,162
+Brito (2025),2025-10,Sede Central,646,Gráfico 1,Años de estudios en la universidad,antiguedad_universidad,3-4 años,3,24.0,0.24,155
+Brito (2025),2025-10,Sede Central,646,Gráfico 1,Años de estudios en la universidad,antiguedad_universidad,Más de 4 años,4,31.0,0.31,200
+Brito (2025),2025-10,Sede Central,646,Gráfico 2,Frecuencia de asistencia semanal,frecuencia_asistencia,1 día,1,9.0,0.09,58
+Brito (2025),2025-10,Sede Central,646,Gráfico 2,Frecuencia de asistencia semanal,frecuencia_asistencia,2 días,2,16.0,0.16,103
+Brito (2025),2025-10,Sede Central,646,Gráfico 2,Frecuencia de asistencia semanal,frecuencia_asistencia,3 días,3,29.0,0.29,187
+Brito (2025),2025-10,Sede Central,646,Gráfico 2,Frecuencia de asistencia semanal,frecuencia_asistencia,4 días,4,25.0,0.25,162
+Brito (2025),2025-10,Sede Central,646,Gráfico 2,Frecuencia de asistencia semanal,frecuencia_asistencia,5 días,5,16.0,0.16,103
+Brito (2025),2025-10,Sede Central,646,Gráfico 2,Frecuencia de asistencia semanal,frecuencia_asistencia,Más de 5 días,6,5.0,0.05,32
+Brito (2025),2025-10,Sede Central,646,Gráfico 3,Condición laboral (trabaja mientras estudia),condicion_laboral,Sí,1,64.0,0.64,413
+Brito (2025),2025-10,Sede Central,646,Gráfico 3,Condición laboral (trabaja mientras estudia),condicion_laboral,No,2,36.0,0.36,233
+Brito (2025),2025-10,Sede Central,646,Gráfico 4,Tiempo de traslado: Residencia -> Trabajo,traslado_casa_trabajo,Menos de 30 minutos,1,35.0,0.35,226
+Brito (2025),2025-10,Sede Central,646,Gráfico 4,Tiempo de traslado: Residencia -> Trabajo,traslado_casa_trabajo,30 minutos - 1h,2,32.0,0.32,207
+Brito (2025),2025-10,Sede Central,646,Gráfico 4,Tiempo de traslado: Residencia -> Trabajo,traslado_casa_trabajo,1h - 1h 30 minutos,3,24.0,0.24,155
+Brito (2025),2025-10,Sede Central,646,Gráfico 4,Tiempo de traslado: Residencia -> Trabajo,traslado_casa_trabajo,Más de 1h y 30 minutos,4,9.0,0.09,58
+Brito (2025),2025-10,Sede Central,646,Gráfico 5,Tiempo de traslado: Residencia -> UASD,traslado_casa_uasd,Menos de 30 minutos,1,12.0,0.12,78
+Brito (2025),2025-10,Sede Central,646,Gráfico 5,Tiempo de traslado: Residencia -> UASD,traslado_casa_uasd,30 minutos - 1h,2,36.0,0.36,233
+Brito (2025),2025-10,Sede Central,646,Gráfico 5,Tiempo de traslado: Residencia -> UASD,traslado_casa_uasd,1h - 1h 30 minutos,3,35.0,0.35,226
+Brito (2025),2025-10,Sede Central,646,Gráfico 5,Tiempo de traslado: Residencia -> UASD,traslado_casa_uasd,Más de 1h y 30 minutos,4,17.0,0.17,110
+Brito (2025),2025-10,Sede Central,646,Gráfico 6,Tiempo de traslado: Trabajo -> UASD,traslado_trabajo_uasd,Menos de 30 minutos,1,25.0,0.25,162
+Brito (2025),2025-10,Sede Central,646,Gráfico 6,Tiempo de traslado: Trabajo -> UASD,traslado_trabajo_uasd,30 minutos - 1h,2,39.0,0.39,252
+Brito (2025),2025-10,Sede Central,646,Gráfico 6,Tiempo de traslado: Trabajo -> UASD,traslado_trabajo_uasd,1h - 1h 30 minutos,3,24.0,0.24,155
+Brito (2025),2025-10,Sede Central,646,Gráfico 6,Tiempo de traslado: Trabajo -> UASD,traslado_trabajo_uasd,Más de 1h y 30 minutos,4,12.0,0.12,78
+Brito (2025),2025-10,Sede Central,646,Texto (Pág. 140),Trayecto diario combinado estimado,trayecto_diario_combinado,Menos de 1 hora,1,16.0,0.16,103
+Brito (2025),2025-10,Sede Central,646,Texto (Pág. 140),Trayecto diario combinado estimado,trayecto_diario_combinado,Entre 1 y 2 horas,2,63.0,0.63,407
+Brito (2025),2025-10,Sede Central,646,Texto (Pág. 140),Trayecto diario combinado estimado,trayecto_diario_combinado,Más de 2 horas,3,21.0,0.21,136
+Brito (2025),2025-10,Sede Central,646,Gráfico 7,Principal medio de transporte utilizado,medio_transporte,"Autobuses, carro público",1,45.0,0.45,291
+Brito (2025),2025-10,Sede Central,646,Gráfico 7,Principal medio de transporte utilizado,medio_transporte,El Metro,2,41.0,0.41,265
+Brito (2025),2025-10,Sede Central,646,Gráfico 7,Principal medio de transporte utilizado,medio_transporte,Vehículo propio,3,10.0,0.1,65
+Brito (2025),2025-10,Sede Central,646,Gráfico 7,Principal medio de transporte utilizado,medio_transporte,Motoconcho,4,2.0,0.02,13
+Brito (2025),2025-10,Sede Central,646,Gráfico 7,Principal medio de transporte utilizado,medio_transporte,Caminando,5,1.0,0.01,6
+Brito (2025),2025-10,Sede Central,646,Gráfico 8,Tardanza a clases debido al tránsito,tardanza_transito,Nunca,1,7.0,0.07,45
+Brito (2025),2025-10,Sede Central,646,Gráfico 8,Tardanza a clases debido al tránsito,tardanza_transito,Rara vez,2,21.0,0.21,136
+Brito (2025),2025-10,Sede Central,646,Gráfico 8,Tardanza a clases debido al tránsito,tardanza_transito,Algunas veces,3,50.0,0.5,323
+Brito (2025),2025-10,Sede Central,646,Gráfico 8,Tardanza a clases debido al tránsito,tardanza_transito,Frecuentemente,4,16.0,0.16,103
+Brito (2025),2025-10,Sede Central,646,Gráfico 8,Tardanza a clases debido al tránsito,tardanza_transito,Siempre,5,6.0,0.06,39
+Brito (2025),2025-10,Sede Central,646,Gráfico 9,Reducción de materias por tiempo de traslado,reduccion_materias,Sí,1,49.0,0.49,317
+Brito (2025),2025-10,Sede Central,646,Gráfico 9,Reducción de materias por tiempo de traslado,reduccion_materias,No,2,51.0,0.51,329
