@@ -41,18 +41,23 @@ def new_students():
     assert values.sum() == total and values[:2].sum() == by_name['Organismos Académicos Comunes']
     labels = ['Ciclo Básico', 'Pre-Médica', 'Ingreso directo a facultades']
     colors = ['#154867', '#168779', '#d27a30']
-    fig, ax = plt.subplots(figsize=(12, 6.4))
-    left = 0
-    for label, value, color in zip(labels, values, colors):
-        ax.barh(0, value, left=left, color=color, height=.55, label=f'{label}: {value:,} ({value / total:.1%})')
-        left += value
-    ax.set_xlim(0, total)
-    ax.set_yticks([])
-    ax.set_title('Nuevo ingreso por unidad académica, 2026-10', loc='left', fontsize=18, fontweight='bold', color='#154867')
-    ax.text(0, .55, f'Total: {total:,} estudiantes', fontsize=14, color='#154867')
-    ax.legend(loc='lower left', bbox_to_anchor=(0, -.18), frameon=False, ncol=1)
+    fig, ax = plt.subplots(figsize=(11, 4.8))
+    y = np.arange(len(values))[::-1]
+    ax.barh(y, values, color=colors, height=.52)
+    ax.scatter(values[-1], y[-1], color=colors[-1], s=75, zorder=3)
+    ax.set_yticks(y, labels)
+    ax.set_xlim(0, 12500)
+    ax.set_xticks(np.arange(0, 12501, 2500))
+    ax.set_xlabel('Estudiantes nuevos')
+    for position, value in zip(y, values):
+        ax.text(max(value + 180, 350), position, f'{value:,}  ({value / total:.1%})', va='center', fontsize=11)
+    fig.suptitle('Nuevo ingreso por unidad académica, 2026-10', x=.05, y=.96, ha='left', fontsize=18, fontweight='bold', color='#154867')
+    fig.text(.3, .82, f'Total: {total:,} estudiantes', fontsize=13, color='#154867')
     ax.spines[['top', 'right', 'left']].set_visible(False)
-    fig.subplots_adjust(bottom=.24, top=.86)
+    ax.tick_params(axis='y', length=0)
+    ax.grid(axis='x', alpha=.15)
+    ax.set_axisbelow(True)
+    fig.subplots_adjust(left=.3, right=.94, bottom=.24, top=.73)
     save(fig, '08_nuevo_ingreso_2026.png', 'UASD, nuevo ingreso 2026-10, después del retiro oficial de asignaturas.')
 
 
